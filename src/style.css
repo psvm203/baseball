@@ -1764,12 +1764,13 @@ details summary {
   padding: 6px 10px;
   font-size: 25px;
   text-align: left;
+  /* Safari drops the skew when it tiles this gradient, hence no-repeat. */
   background: linear-gradient(
     to right,
     var(--accent) 78px,
     var(--white) 78px 82px,
     var(--black) 82px
-  );
+  ) no-repeat;
 }
 .clubGrid small {
   margin-top: 3px;
@@ -2728,7 +2729,7 @@ tr.mark td {
       var(--accent) 50px,
       var(--white) 50px 53px,
       var(--black) 53px
-    );
+    ) no-repeat;
   }
   .clubGrid .clubSymbol {
     width: 36px;
