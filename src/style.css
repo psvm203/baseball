@@ -33,6 +33,10 @@
   --head: Anton, "Do Hyeon", sans-serif;
   --label: bold 14px/1.4 var(--body);
 
+  /* The window as the player sees it, which a phone may show on its side */
+  --w: 100vw;
+  --h: 100dvh;
+
   font: 15px/1.5 var(--body);
   color: var(--ink);
   background: var(--ground);
@@ -1312,8 +1316,8 @@ h3 {
 
 /* Dialogs */
 dialog {
-  width: min(560px, 94vw);
-  max-height: 94dvh;
+  width: min(560px, 0.94 * var(--w));
+  max-height: calc(0.94 * var(--h));
   padding: 0;
   color: inherit;
   background: none;
@@ -1325,10 +1329,10 @@ dialog[open] {
   flex-direction: column;
 }
 dialog.draft {
-  width: min(720px, 94vw);
+  width: min(720px, 0.94 * var(--w));
 }
 dialog.draft:has(.draftList) {
-  width: min(1220px, 94vw);
+  width: min(1220px, 0.94 * var(--w));
 }
 dialog::before,
 dialog::after {
@@ -2761,5 +2765,126 @@ tr.mark td {
   }
   .pullButtons button {
     font-size: 17px;
+  }
+}
+
+/* Phones: a match is the field alone, in landscape. The bars beside the field
+   hold the buttons. */
+@media (pointer: coarse) and (max-width: 540px),
+  (pointer: coarse) and (max-height: 540px) {
+  :root:has(#match:not([hidden])) {
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--black);
+  }
+  body:has(#match:not([hidden])) {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--w);
+    height: var(--h);
+    min-height: 0;
+    background: var(--black);
+  }
+  body:has(#match:not([hidden])) header {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    background: none;
+    border: 0;
+  }
+  body:has(#match:not([hidden])) .bar {
+    flex-direction: column;
+    gap: 8px;
+    width: auto;
+    height: auto;
+  }
+  body:has(#match:not([hidden])) nav .themeToggle,
+  #home em,
+  aside {
+    display: none;
+  }
+  #home {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 0;
+  }
+  #home img {
+    width: 40px;
+    margin: 0;
+  }
+  body:has(#match:not([hidden])) #saveStatus {
+    position: absolute;
+    z-index: 3;
+    inset: auto 0 0;
+    width: fit-content;
+    margin: auto;
+    pointer-events: none;
+  }
+  #match {
+    width: auto;
+    padding: 0;
+  }
+  .layout {
+    display: block;
+    width: auto;
+  }
+  #field {
+    width: min(var(--w), 1.6 * var(--h));
+    margin: auto;
+    border: 0;
+  }
+  #controls {
+    position: absolute;
+    z-index: 1;
+    right: 10px;
+    bottom: 10px;
+    margin: 0;
+    padding: 0;
+  }
+  #controls::before,
+  #controls::after {
+    display: none;
+  }
+  .actions {
+    flex-direction: column;
+  }
+  .actions button {
+    flex: none;
+    height: 56px;
+    padding: 0 12px;
+    border-color: var(--white);
+  }
+  .actions .primary {
+    flex: none;
+    font-size: 20px;
+  }
+  #bullpen {
+    width: 104px;
+    min-height: 48px;
+    padding: 0 12px;
+    word-break: keep-all;
+    border-color: var(--white);
+  }
+}
+/* Held upright, the page lies on its side so that turning the phone rights it. */
+@media (pointer: coarse) and (max-width: 540px) and (orientation: portrait) {
+  :root:has(#match:not([hidden])) {
+    --w: 100dvh;
+    --h: 100vw;
+  }
+  body:has(#match:not([hidden])) {
+    transform-origin: 0 0;
+    transform: translateX(100vw) rotate(90deg);
+  }
+  body:has(#match:not([hidden])) dialog {
+    position: fixed;
+    inset: 50% auto auto 50%;
+    max-width: none;
+    margin: 0;
+    translate: -50% -50%;
+    rotate: 90deg;
   }
 }

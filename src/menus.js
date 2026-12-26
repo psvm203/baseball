@@ -60,8 +60,7 @@ export function setupMenus({
     if (required) return;
     if (
       e.target === dialog &&
-      (e.clientX < dialog.getBoundingClientRect().left ||
-        e.clientX > dialog.getBoundingClientRect().right)
+      (e.offsetX < 0 || e.offsetX > dialog.offsetWidth)
     )
       close();
   };

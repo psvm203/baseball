@@ -50,7 +50,7 @@ export function setupAim(canvas, zone, getTypes, throwPitch) {
     if (getTypes()) throwPitch(types[index], { x: -target.x, y: target.y });
   }
   function select(e) {
-    const index = pitchDirection(e.clientX - drag.x, e.clientY - drag.y);
+    const index = pitchDirection(e.offsetX - drag.x, e.offsetY - drag.y);
     buttons.forEach((b, i) => b.classList.toggle("chosen", i === index));
     return index;
   }
@@ -60,14 +60,14 @@ export function setupAim(canvas, zone, getTypes, throwPitch) {
     if (!types) return;
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
-    const rect = canvas.getBoundingClientRect();
+    // Offsets follow the canvas even when a phone shows it turned on its side.
     const target = pitchTarget(
       zone,
-      (e.clientX - rect.left) / rect.width,
-      (e.clientY - rect.top) / rect.height,
+      e.offsetX / canvas.clientWidth,
+      e.offsetY / canvas.clientHeight,
     );
     aim = { target, types };
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    drag = { id: e.pointerId, x: e.offsetX, y: e.offsetY };
     const u = zone.left + ((target.x + 1) * zone.width) / 2;
     const v = zone.top + ((1 - target.y) * zone.height) / 2;
     wheel.style.setProperty("--u", u);

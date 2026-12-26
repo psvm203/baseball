@@ -482,6 +482,20 @@ function applyProgress() {
   g.rivalLevel = rivalStrength(standings(progress, names[0]).number).level;
   g.parallels = parallels(g.teams[0], account);
 }
+// Phones play in landscape. Where the browser can't turn the screen itself, the
+// stylesheet turns the page. Its phone rules use the same query.
+const phone = matchMedia(
+  "(pointer: coarse) and (max-width: 540px), (pointer: coarse) and (max-height: 540px)",
+);
+async function turnScreen() {
+  if (!phone.matches || document.fullscreenElement) return;
+  try {
+    await document.documentElement.requestFullscreen();
+    await screen.orientation.lock("landscape");
+  } catch {
+    // iPhones allow neither, and a match that starts without a tap can't ask.
+  }
+}
 function enterMatch() {
   if (g.pendingStart) applyProgress();
   delete g.pendingStart;
@@ -495,12 +509,14 @@ function enterMatch() {
   if (!lobby.hidden) wipe();
   lobby.hidden = true;
   $("#match").hidden = false;
+  turnScreen();
   render();
 }
 function openHome() {
   cancelAim?.();
   menus.refresh();
   $("#match").hidden = true;
+  if (document.fullscreenElement) document.exitFullscreen();
   $("#backups").hidden = false;
   if (lobby.hidden) wipe();
   lobby.hidden = false;
