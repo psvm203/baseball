@@ -16,7 +16,7 @@ export function wallet(saved, cards) {
   );
   return {
     balls:
-      Number.isSafeInteger(saved?.balls) && saved.balls >= 0 ? saved.balls : 10,
+      Number.isSafeInteger(saved?.balls) && saved.balls >= 0 ? saved.balls : 1000,
     owned,
     pxp,
   };
