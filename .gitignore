@@ -1,0 +1,10 @@
+.cache/
+node_modules/
+dist/
+offline/
+__pycache__/
+test-results/
+Diamond82.html
+Diamond82-web.zip
+레전드 야구.html
+

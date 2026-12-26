@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0d0d0d" />
+    <script>
+      // Apply the saved preference before the first paint.
+      let theme = matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      try {
+        const saved = localStorage.getItem("diamond82-theme");
+        if (saved === "light" || saved === "dark") theme = saved;
+      } catch {
+        // Storage can be unavailable for local files.
+      }
+      document.documentElement.dataset.theme = theme;
+    </script>
+    <meta
+      name="description"
+      content="1982년부터 역대 KBO 선수의 전성기 기록으로 나만의 라인업을 만들고 직접 투구와 타격을 즐기세요."
+    />
+    <title>레전드 야구 - KBO 올스타 야구</title>
+    <link rel="icon" href="/assets/icon.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <h1>
+          <button
+            id="home"
+            type="button"
+            aria-label="레전드 야구 메인으로 이동"
+            title="메인으로 이동"
+            disabled
+          >
+            <img src="/assets/icon.svg" width="42" alt="" />레전드<em>야구</em>
+          </button>
+        </h1>
+        <nav>
+          <button
+            id="backups"
+            aria-label="저장 관리"
+            title="저장 관리"
+            disabled
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M4 3h12l5 5v13H3V3zM8 3v6h8V3M7 21v-8h10v8" />
+            </svg>
+          </button>
+          <button class="themeToggle"></button>
+          <button id="sound" aria-label="소리 켜기"></button>
+        </nav>
+      </div>
+    </header>
+    <span id="saveStatus" role="status"></span>
+    <main id="lobby">
+      <div class="stage" aria-hidden="true">
+        <i class="rays"></i><i class="star"></i><i class="dots"></i
+        ><i class="slab"></i><i class="batter"></i>
+      </div>
+      <div class="front">
+        <section class="season">
+          <h2 aria-label="레전드 야구">
+            <span class="word" aria-hidden="true"
+              ><i>레</i><i>전</i><i>드</i></span
+            >
+            <span class="word" aria-hidden="true"><i>야</i><i>구</i></span>
+          </h2>
+          <p id="matchInfo" hidden>나만의 레전드 팀을 만들어보세요.</p>
+          <button class="primary" id="enter" disabled>불러오는 중…</button>
+        </section>
+        <div class="destinations" hidden>
+          <button id="versus" disabled>
+            <span>온라인 대전</span>
+          </button>
+          <button id="league" disabled>
+            <span>시즌 기록</span><small></small>
+          </button>
+          <button id="roster" disabled>
+            <span>로스터 관리</span>
+          </button>
+          <button id="scout" disabled>
+            <span>선수 뽑기</span
+            ><small><i class="goldBall"></i> <b id="balance">0</b>개</small>
+          </button>
+          <button id="gym" disabled>
+            <span>구단 훈련장</span><small></small>
+          </button>
+          <button id="missions" disabled>
+            <span>도전 과제</span><small></small>
+          </button>
+          <button id="program" disabled>
+            <span>프로그램</span><small></small>
+          </button>
+          <button id="book" disabled>
+            <span>선수 도감</span>
+          </button>
+        </div>
+      </div>
+    </main>
+    <main class="wrap" id="match" hidden>
+      <div class="layout">
+        <section class="play">
+          <div id="field">
+            <canvas aria-label="타석에서 바라본 상대 투수"></canvas>
+            <button id="score" aria-label="이닝별 점수"></button>
+            <div id="counts"></div>
+            <span id="objective" hidden></span>
+            <div id="cutin" aria-hidden="true"></div>
+            <div id="call" role="status"></div>
+          </div>
+          <div id="controls">선수 기록 불러오는 중…</div>
+        </section>
+        <aside>
+          <section id="cards"></section>
+          <section class="feed">
+            <h3>
+              경기 기록<button id="history">전체 보기</button>
+            </h3>
+            <div id="log"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <dialog>
+      <div class="dialogTitle">
+        <h2></h2>
+        <button class="themeToggle"></button>
+        <button id="closeDialog" aria-label="닫기">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5l14 14M19 5 5 19" />
+          </svg>
+        </button>
+      </div>
+      <div id="content" tabindex="-1" autofocus></div>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
