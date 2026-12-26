@@ -1,0 +1,23 @@
+# PeerJS signalling server for online matches. It publishes no host port: the
+# host's shared Caddy reaches it over waps-network (see baseball.caddy).
+name: baseball
+services:
+  peer:
+    container_name: baseball-peer
+    image: peerjs/peerjs-server:1.1.0-rc.2
+    command: ["--port", "9000", "--proxied", "true"]
+    init: true
+    restart: unless-stopped
+    read_only: true
+    user: node
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options: { max-size: 5m, max-file: "2" }
+    networks: [waps-network]
+networks:
+  waps-network:
+    external: true

@@ -1,0 +1,3 @@
+149-118-49-12.sslip.io {
+	reverse_proxy baseball-peer:9000
+}
