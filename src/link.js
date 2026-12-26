@@ -4,6 +4,8 @@ import { Peer } from "peerjs";
 const server = import.meta.env.VITE_PEER_SERVER;
 const room = (code) => "d82-" + code;
 const patience = 20000;
+// How long one try to join may take, as an offer can get lost on its way.
+const tryTime = 8000;
 
 function options() {
   if (!server) return {};
@@ -26,6 +28,8 @@ export function openLink(code, on) {
   let peer,
     conn,
     timer,
+    attempt,
+    failure = "timeout",
     done = false;
   const link = { on, hosting, send, close };
 
@@ -36,16 +40,23 @@ export function openLink(code, on) {
     if (done) return;
     done = true;
     clearTimeout(timer);
+    clearTimeout(attempt);
     window.removeEventListener("pagehide", leave);
+    document.removeEventListener("visibilitychange", refresh);
     peer.destroy();
     if (why) link.on.closed(why);
   }
   const leave = () => close();
+  // A phone can wake up with a dead socket that still looks open.
+  function refresh() {
+    if (!document.hidden && !conn && peer.open) peer.disconnect();
+  }
   function use(next) {
     next.on("open", () => {
       if (conn || done) return next.close();
       conn = next;
       clearTimeout(timer);
+      clearTimeout(attempt);
       // Two players are enough, so take the room off the server.
       peer.disconnect();
       link.on.open();
@@ -55,26 +66,50 @@ export function openLink(code, on) {
     });
     next.on("close", () => {
       if (next === conn) close("left");
-      else if (!hosting) close("timeout");
     });
   }
   function start() {
     let listed = false;
     const id = code ?? newCode();
+    let call;
     const self = (peer = hosting
       ? new Peer(room(id), options())
       : new Peer(options()));
+    // The host may be away from the server for a moment, so keep trying.
+    function retry(why) {
+      if (conn || done || self !== peer) return;
+      failure = why;
+      clearTimeout(attempt);
+      self.destroy();
+      attempt = setTimeout(start, 1000);
+    }
+    if (!hosting) attempt = setTimeout(retry, tryTime, "timeout");
     self.on("open", () => {
       if (hosting) {
         if (!listed) link.on.listed(id);
         listed = true;
-      } else
-        use(self.connect(room(id), { reliable: true, serialization: "json" }));
+      } else {
+        call = self.connect(room(id), {
+          reliable: true,
+          serialization: "json",
+        });
+        call.on("error", () => retry("timeout"));
+        use(call);
+      }
     });
     self.on("connection", use);
     self.on("error", ({ type }) => {
       if (conn || done) return;
       if (hosting && !listed && type === "unavailable-id") return start();
+      if (!hosting && type !== "browser-incompatible") {
+        // A host that has answered leaves the server once connected.
+        if (
+          type === "peer-unavailable" &&
+          call?.peerConnection?.remoteDescription
+        )
+          return;
+        return retry(type);
+      }
       // A phone may drop the server while its owner sends the code to a friend.
       if (!listed) close(type);
     });
@@ -86,7 +121,8 @@ export function openLink(code, on) {
     });
   }
   window.addEventListener("pagehide", leave);
-  if (!hosting) timer = setTimeout(() => close("timeout"), patience);
+  if (hosting) document.addEventListener("visibilitychange", refresh);
+  else timer = setTimeout(() => close(failure), patience);
   start();
   return link;
 }
